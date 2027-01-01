@@ -1,0 +1,78 @@
+diff --git a/src/v4/core/regexes.ts b/src/v4/core/regexes.ts
+index 3c963186809db2efaf7594d5683fb5c2b7b22194..55b61fff970b235b7324539947f6d1236552cbcb 100644
+--- a/src/v4/core/regexes.ts
++++ b/src/v4/core/regexes.ts
+@@ -108,7 +108,7 @@ export const iban: RegExp = /^[A-Z]{2}(?!00|01|99)\d{2}[A-Z0-9]{11,30}$/;
+ const dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
+ 
+ /** Anchors a pattern source. The interpolation lives here rather than at the call site because
+- * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
++ * esbuild will not drop a `pure` call whose own argument interpolates a variable, but it
+  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */
+ function anchor(source: string): RegExp {
+   return new RegExp(`^${source}$`);
+diff --git a/src/v4/core/util.ts b/src/v4/core/util.ts
+index b838ef9f8f85db232adc6a07e8dcc48bc43a25dc..efb6268aa656550986b64890fa76e3b4c71b7e3a 100644
+--- a/src/v4/core/util.ts
++++ b/src/v4/core/util.ts
+@@ -737,7 +737,7 @@ export type FromCleanMap<T extends schemas.$ZodLooseShape> = {
+   [k in keyof T as k extends `?${infer K}` ? K : k extends `${infer K}?` ? K : k]: k;
+ };
+ 
+-// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle.
++// Wrapped in a `pure` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle.
+ export const NUMBER_FORMAT_RANGES: Record<checks.$ZodNumberFormats, [number, number]> = /*@__PURE__*/ (() => ({
+   safeint: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+   int32: [-2147483648, 2147483647],
+diff --git a/v4/core/regexes.cjs b/v4/core/regexes.cjs
+index 6846616cdb3358139aed229078ac5248cb53f27b..b15e1cd2ad84ea90a3c1bf49aa034c561887d7cb 100644
+--- a/v4/core/regexes.cjs
++++ b/v4/core/regexes.cjs
+@@ -105,7 +105,7 @@ exports.currencyCode = /^(?:AED|AFN|ALL|AMD|AOA|ARS|AUD|AWG|AZN|BAM|BBD|BDT|BHD|
+ exports.iban = /^[A-Z]{2}(?!00|01|99)\d{2}[A-Z0-9]{11,30}$/;
+ const dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
+ /** Anchors a pattern source. The interpolation lives here rather than at the call site because
+- * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
++ * esbuild will not drop a `pure` call whose own argument interpolates a variable, but it
+  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */
+ function anchor(source) {
+     return new RegExp(`^${source}$`);
+diff --git a/v4/core/regexes.js b/v4/core/regexes.js
+index e433775ab3fd5fba02d9648ba05182a3bfcd0792..731db45aa9e83614c03497701e3daf22440994ed 100644
+--- a/v4/core/regexes.js
++++ b/v4/core/regexes.js
+@@ -72,7 +72,7 @@ export const currencyCode = /^(?:AED|AFN|ALL|AMD|AOA|ARS|AUD|AWG|AZN|BAM|BBD|BDT
+ export const iban = /^[A-Z]{2}(?!00|01|99)\d{2}[A-Z0-9]{11,30}$/;
+ const dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
+ /** Anchors a pattern source. The interpolation lives here rather than at the call site because
+- * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
++ * esbuild will not drop a `pure` call whose own argument interpolates a variable, but it
+  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */
+ function anchor(source) {
+     return new RegExp(`^${source}$`);
+diff --git a/v4/core/util.cjs b/v4/core/util.cjs
+index aeb65e057e1b55dd3967c6ef1b252cf613235f33..98c4323dffaf79c34e7626f1f69e770fa559fc31 100644
+--- a/v4/core/util.cjs
++++ b/v4/core/util.cjs
+@@ -467,7 +467,7 @@ function optionalKeys(shape) {
+         return shape[k]._zod.optin !== undefined && shape[k]._zod.optout === "optional";
+     });
+ }
+-// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle.
++// Wrapped in a `pure` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle.
+ exports.NUMBER_FORMAT_RANGES = (() => ({
+     safeint: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+     int32: [-2147483648, 2147483647],
+diff --git a/v4/core/util.js b/v4/core/util.js
+index 7a6e969b9d31455fc9a15f474a1d48dbafe36361..7f2b556dc9821df5befa6b544c6f04e3641b9249 100644
+--- a/v4/core/util.js
++++ b/v4/core/util.js
+@@ -397,7 +397,7 @@ export function optionalKeys(shape) {
+         return shape[k]._zod.optin !== undefined && shape[k]._zod.optout === "optional";
+     });
+ }
+-// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle.
++// Wrapped in a `pure` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle.
+ export const NUMBER_FORMAT_RANGES = /*@__PURE__*/ (() => ({
+     safeint: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+     int32: [-2147483648, 2147483647],

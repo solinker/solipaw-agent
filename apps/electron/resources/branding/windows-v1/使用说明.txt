@@ -1,0 +1,29 @@
+solipaw — Windows 托盘图标 v1（历史素材）
+
+此目录只保存早期机器人设计，不参与构建。当前图标和生成方式见 ../solipaw/usage.txt。
+
+已完成内容
+- tray.ico：32 位 RGBA，内含 16、20、24、32、40、48、64 像素。
+- png/tray/：对应各尺寸的透明 PNG。
+- tray-master.png：1024 像素细节母版。
+- tray-small-master.png：1024 像素小尺寸专用母版。
+- preview-tray.png：浅色 / 深色背景对照，下排使用实际像素尺寸。
+- source/：用户原图及 image_gen 生成的两份机器人头部母版。
+- generation-prompts.json：生成工具和完整提示词。
+- manifest.json：各文件尺寸、透明像素数量和 ICO 验证记录。
+
+设计
+仅保留机器人头部，去掉身体和深蓝底，补齐左侧耳罩。
+托盘专用稿为正面直立、居中构图：双眼和耳罩水平，顶部提环居中，不保留桌面原图的倾斜姿态。
+16–24 像素使用加粗轮廓、无眼睛高光的小尺寸稿。
+32–64 像素使用保留柔和立体层次的细节稿。
+机器人外部和顶部提环孔洞为透明区域。
+
+验证
+已逐一解码 ICO 内的 PNG 并检查尺寸、32 位颜色和 Alpha。
+已使用 Windows System.Drawing.Icon 按 7 个目标尺寸加载成功。
+已检查浅色和深色背景中的实际尺寸预览。
+
+复现（在本仓库已安装依赖的环境中）
+node apps/electron/resources/branding/windows-v1/export-icons.mjs --tray-only
+node apps/electron/resources/branding/windows-v1/preview-tray.mjs

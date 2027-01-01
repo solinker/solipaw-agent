@@ -1,0 +1,55 @@
+name: Desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version of the existing desktop-vX.Y.Z tag (X.Y.Z)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'solinker/solipaw'
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Check version format
+        env:
+          VERSION: ${{ inputs.version }}
+        run: '[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/desktop-v${{ inputs.version }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Match the package version to the tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node -e "if (require('./apps/electron/package.json').version !== process.env.VERSION) process.exit(1)"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:releases
+      - name: Check catalog public key
+        env:
+          AI_CATALOG_PUBLIC_KEY: ${{ vars.AI_CATALOG_PUBLIC_KEY }}
+        run: test -n "$AI_CATALOG_PUBLIC_KEY"
+      - run: pnpm run deploy --electron build --electron-version current --allow-unpushed --no-mirror --yes
+        env:
+          AI_CATALOG_PUBLIC_KEY: ${{ vars.AI_CATALOG_PUBLIC_KEY }}
+      - name: Verify and publish attachments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm run deploy --electron upload --yes

@@ -1,0 +1,59 @@
+// Payload 只给深色界面指定色系。系统为深色时，浅底上的 SVG 仍需使用深咖色。
+html:not([data-theme='dark']) .solipaw-brand {
+  color-scheme: light;
+}
+
+.plugin-distribution {
+  max-width: 1000px;
+  min-width: 0;
+  padding: 32px 0;
+  &__upload {
+    display: grid;
+    gap: 12px;
+    margin: 24px 0;
+    justify-items: start;
+  }
+  &__upload input {
+    max-width: 100%;
+  }
+  &__error {
+    color: var(--theme-error-500);
+  }
+  &__plugin {
+    padding: 20px 0;
+    border-top: 1px solid var(--theme-elevation-150);
+  }
+  &__heading,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  &__heading h2 {
+    margin: 0;
+  }
+  details {
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid var(--theme-elevation-150);
+  }
+  summary {
+    cursor: pointer;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: minmax(90px, 140px) minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
+  .btn {
+    margin: 8px 0;
+  }
+}

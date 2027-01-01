@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>巧狸指纹浏览器 · SoliPaw</title>
+    <meta
+      name="description"
+      content="巧狸是开源的桌面指纹浏览器。为每个工作环境单独管理浏览器指纹、登录状态、代理和扩展。"
+    />
+    <link rel="canonical" href="https://solinker.github.io/solipaw/" />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./site.css" />
+    <script src="./site.js" defer></script>
+  </head>
+  <body>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.74.08-.74 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.32c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"
+        />
+      </symbol>
+      <symbol id="download-icon" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+      </symbol>
+    </svg>
+    <header>
+      <a class="brand" href="./"><img src="./mark.svg" width="36" height="36" alt="" />SoliPaw</a>
+      <nav>
+        <a class="docs" href="https://github.com/solinker/solipaw-agent#readme" data-en="Guide"
+          >使用文档</a
+        >
+        <a href="https://github.com/solinker/solipaw-agent"
+          ><svg><use href="#github" /></svg>GitHub</a
+        >
+        <button id="language" hidden lang="en">English</button>
+        <a class="account" href="https://solipaw.com/dashboard" data-en="Dashboard">控制台</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <p class="eyebrow" data-en="Open source · Local first">开源 · 本地优先</p>
+          <h1><span data-en="SoliPaw Browser">巧狸指纹浏览器</span><i>.</i></h1>
+          <p
+            class="description"
+            data-en="Keep logins, cookies and browsing history separate. Give each browser profile its own fingerprint, proxy and extensions."
+          >
+            为每个浏览器环境单独设置指纹、代理和扩展。切换环境时，登录状态、Cookie
+            和浏览记录各自独立。
+          </p>
+          <div class="actions" id="download">
+            <a class="primary" href="https://github.com/solinker/solipaw/releases/latest">
+              <svg><use href="#download-icon" /></svg><span data-en="Download">下载桌面版</span>
+            </a>
+            <a class="history" href="https://github.com/solinker/solipaw/releases">
+              <span data-en="All releases">全部版本</span
+              ><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg>
+            </a>
+          </div>
+          <p class="platforms">macOS <b>·</b> Windows <b>·</b> Linux</p>
+          <div id="installers" hidden>
+            <button popovertarget="assets">
+              <span data-en="Choose an installer">选择安装包</span
+              ><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div popover id="assets"></div>
+          </div>
+        </div>
+        <div
+          class="stack"
+          data-profile="0"
+          role="group"
+          aria-label="配置示例"
+          data-label="Profile examples"
+        >
+          <div class="window">
+            <div class="toolbar">
+              <div class="lights" aria-hidden="true"></div>
+              <span data-en="Browser profiles">浏览器配置</span>
+              <span aria-hidden="true">···</span>
+            </div>
+            <div class="profile" aria-live="polite">
+              <div class="scan" aria-hidden="true">
+                <svg viewBox="0 0 120 132" class="print">
+                  <path
+                    d="M30 14C48 2 72 2 90 13M15 36C30 12 66 5 90 23M98 29Q105 36 108 44M8 58C12 36 35 23 57 23C88 23 103 44 103 64Q103 81 112 86M7 71Q7 82 3 90M15 86C20 73 12 64 23 49M31 41C55 20 94 37 94 63Q94 88 107 96M12 98Q24 84 25 67C26 46 48 37 64 42M73 46Q85 54 85 69Q85 92 100 104M20 106Q34 90 34 67C34 60 44 50 56 50Q76 51 76 70Q76 86 84 98M89 106L94 112M28 114Q34 108 38 98M41 89Q43 81 43 70C43 56 67 55 67 71Q66 101 85 119M56 68C56 87 52 107 39 121M56 103Q61 117 70 126M49 126L55 118M60 128L58 125"
+                  />
+                </svg>
+              </div>
+              <div class="spec">
+                <strong id="profile-name">日常工作</strong>
+                <dl>
+                  <div>
+                    <dt data-en="System">系统</dt>
+                    <dd>macOS</dd>
+                  </div>
+                  <div>
+                    <dt data-en="Time zone">时区</dt>
+                    <dd>Asia/Tokyo</dd>
+                  </div>
+                  <div>
+                    <dt data-en="Language">语言</dt>
+                    <dd>日本語</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            <div class="switches" hidden>
+              <button aria-pressed="true" data-en="Work">日常工作</button>
+              <button aria-pressed="false" data-en="Personal">个人浏览</button>
+              <button aria-pressed="false" data-en="Testing">开发测试</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="features">
+        <article>
+          <svg viewBox="0 0 24 24">
+            <rect x="7" y="3" width="14" height="14" rx="3" />
+            <path d="M3 8v10a3 3 0 0 0 3 3h10M7 8h14" />
+          </svg>
+          <h2 data-en="Separate profiles">独立的本机资料</h2>
+          <p
+            data-en="Each profile has a folder on your computer. You can create and edit profiles without signing in."
+          >
+            每个配置都有独立的本机资料目录。跳过登录，也能在本地创建和编辑配置。
+          </p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" />
+            <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+            <path d="M3 12h18" />
+          </svg>
+          <h2 data-en="Per-profile proxies">按环境分配代理</h2>
+          <p
+            data-en="Manage proxies together, assign them to individual profiles and check the public IP before you start."
+          >
+            集中管理代理，为不同配置选择网络出口，启动前就能检查出口 IP。
+          </p>
+        </article>
+        <article>
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M4 5h5V4a3 3 0 0 1 6 0v1h5v5h-1a3 3 0 0 0 0 6h1v5h-6v-1a3 3 0 0 0-6 0v1H3V6a1 1 0 0 1 1-1Z"
+            />
+          </svg>
+          <h2 data-en="Extensions and sync">扩展与按需同步</h2>
+          <p
+            data-en="Choose extensions for each profile. Sign in to choose what to sync between devices."
+          >
+            为不同配置安装各自需要的扩展。登录后，可选择要在设备之间同步的资料。
+          </p>
+        </article>
+      </section>
+    </main>
+    <footer>
+      <span>© SoliPaw contributors</span>
+      <nav>
+        <a href="https://github.com/solinker/solipaw-agent/issues" data-en="Report an issue">问题反馈</a>
+        <a href="https://solipaw.com/privacy" data-en="Privacy">隐私政策</a>
+        <a href="https://solipaw.com/login" data-en="Sign in">登录</a>
+      </nav>
+    </footer>
+  </body>
+</html>

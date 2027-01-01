@@ -1,0 +1,74 @@
+name: solinker-production
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: solinker
+      POSTGRES_USER: solinker
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a dedicated production database password}
+    # Sized for a 4-core 8 GB host (README“首次部署”).
+    command:
+      [postgres, -c, max_connections=40, -c, shared_buffers=384MB, -c, effective_cache_size=1GB]
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks: [database]
+    mem_limit: 1536m
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+  web:
+    # Runtime image (Node and dependencies) plus the release artifact mounted read-only; deploy.sh sets both.
+    image: ${SOLINKER_IMAGE:?Set the runtime image}
+    restart: unless-stopped
+    init: true
+    volumes:
+      - ${SOLINKER_RELEASE_DIR:?Set the release artifact directory}/apps:/app/apps:ro
+      - ${SOLINKER_RELEASE_DIR}/packages:/app/packages:ro
+      - type: tmpfs
+        target: /app/apps/cloud/.next/cache
+        tmpfs: { size: 268435456, mode: 01777 }
+    env_file:
+      - path: runtime.env
+        format: raw
+    environment:
+      # deploy.sh points one-off runs at the rehearsal copy with SOLINKER_DATABASE; it is unset otherwise.
+      DATABASE_URL: postgresql://solinker:${POSTGRES_PASSWORD}@db:5432/${SOLINKER_DATABASE:-solinker}
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=1536
+    ports:
+      - '127.0.0.1:${SOLINKER_WEB_PORT:-3100}:3000'
+    networks: [web, database]
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 2g
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/login',{signal:AbortSignal.timeout(8000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      # deploy.sh waits for healthy: probes every 15 s, unhealthy after 3 failures once the 60 s start period is over.
+      interval: 15s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    logging: *logging
+
+volumes:
+  database:
+
+networks:
+  web:
+  database:
+    internal: true

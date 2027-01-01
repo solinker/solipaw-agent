@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Routine upgrades must update the pinned app-builder-lib patch with electron-builder.
+      # Restrict only version updates; keep Dependabot security updates enabled.
+      - dependency-name: electron-builder
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
+    groups:
+      payload:
+        patterns: ['payload', '@payloadcms/*']
+      tooling:
+        dependency-type: development
+        update-types: [minor, patch]

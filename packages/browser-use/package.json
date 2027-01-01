@@ -1,0 +1,57 @@
+{
+  "name": "@solipaw/browser-use",
+  "version": "0.3.0",
+  "description": "SoliPaw Browser Use — single-page tools, observation and verification for Pi",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "skills",
+    "site-skills"
+  ],
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src test evals",
+    "eval": "pnpm build && node evals/run.mjs",
+    "test": "pnpm build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "@earendil-works/pi-schema": "1.12.0",
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "playwright-core": "1.64.1",
+    "tesseract.js": "7.0.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "1.12.0"
+  },
+  "devDependencies": {
+    "@solipaw/agent-core": "workspace:*",
+    "@earendil-works/pi-agent-core": "1.12.0",
+    "@types/node": "^22.18.0",
+    "typescript": "5.9.3"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-agent-core": {
+      "optional": true
+    }
+  }
+}

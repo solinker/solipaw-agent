@@ -1,0 +1,16 @@
+{
+  "sourceMaps": false,
+  "exclude": [
+    "**/*.[mM][aA][pP]{,.[gG][zZ],.[bB][rR],.[zZ][iI][pP],.[jJ][sS][oO][nN]}",
+    "**/*.tsbuildinfo",
+    "**/*.[pP][dD][bB]",
+    "**/*.dSYM{,/**}",
+    "**/.git{,/**}",
+    "**/.env{,.*}",
+    "**/node_modules/@solipaw/*/.turbo{,/**}",
+    "**/node_modules/@solipaw/*/{src,test,tests}{,/**}",
+    "**/node_modules/@solipaw/*/*.{ts,tsx,mts,cts}",
+    "**/node_modules/@solipaw/*/tsconfig*.json",
+    "**/out/**/*.{ts,tsx,mts,cts}"
+  ]
+}

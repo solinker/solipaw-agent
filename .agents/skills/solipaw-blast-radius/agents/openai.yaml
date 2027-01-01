@@ -1,0 +1,3 @@
+interface:
+  display_name: 'Solipaw 改动影响分析'
+  short_description: '追踪跨模块改动，核实契约、权限和状态变化带来的回归风险'

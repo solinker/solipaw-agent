@@ -1,0 +1,13 @@
+[Unit]
+Description=Solinker Cloud 出站限制（DOCKER-USER 规则）
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /opt/solinker/egress-firewall.sh apply
+ExecStop=/bin/sh /opt/solinker/egress-firewall.sh remove
+
+[Install]
+WantedBy=multi-user.target

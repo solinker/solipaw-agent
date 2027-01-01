@@ -1,0 +1,3 @@
+interface:
+  display_name: 'Solipaw Agent 对照评测'
+  short_description: '用任务形态 Lab 和配对实验评估提示词、工具与技能改动'

@@ -1,0 +1,11 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+# 内置浏览器内核（solibrowser）下载到用户数据目录（Electron 的 userData，~/.config/solipaw）。
+# Ubuntu 23.10 起 AppArmor 默认不让普通程序建用户命名空间，没有这份配置内核建不起沙箱、拒绝启动。
+# 与 Chrome、Electron 的 deb 一样只放行 userns，不限制别的；由 deb 的安装脚本放入 /etc/apparmor.d。
+profile solipaw-browser-kernel @{HOME}/.config/solipaw/browser-kernels/**/chrome flags=(unconfined) {
+  userns,
+
+  include if exists <local/solipaw-browser-kernel>
+}

@@ -1,0 +1,13 @@
+{
+  "name": "dsh-plugin-solipaw",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "description": "SoliPaw 浏览器工具、上手指南与本机排障",
+  "homepage": "https://solipaw.com",
+  "type": "module",
+  "main": "./index.js",
+  "files": ["index.js", "cordis.patch.yml"],
+  "engines": { "dsh": "0.4.0-rc.1" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

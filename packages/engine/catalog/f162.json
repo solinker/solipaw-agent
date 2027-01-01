@@ -1,0 +1,16 @@
+{
+ "crossPlatform": [
+  {
+   "build": "macos",
+   "gpu": "windows",
+   "webglExtensions": [],
+   "webgpuFeatures": [],
+   "webgl1Extensions": [
+    "WEBGL_compressed_texture_astc"
+   ],
+   "webgl2Extensions": [
+    "WEBGL_compressed_texture_astc"
+   ]
+  }
+ ]
+}

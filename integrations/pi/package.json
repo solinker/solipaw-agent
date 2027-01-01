@@ -1,0 +1,13 @@
+{
+  "name": "@solipaw/pi-extension",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Control a user-selected SoliPaw tab from an external Pi process",
+  "type": "module",
+  "main": "./index.js",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./index.js"] },
+  "files": ["index.js"],
+  "engines": { "node": ">=24" }
+}

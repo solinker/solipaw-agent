@@ -1,0 +1,31 @@
+SoliPaw · 双环 S
+
+mark.svg 为标准图形，由 packages/ui/src/lib/solipaw-mark.ts 的三段轮廓生成，修改标准形状请编辑该源文件。
+mark-compact.svg 为 16–24 像素小图，放宽了浣熊尾巴上的两道间隙。wordmark.svg 为转曲的 SoliPaw 字标。
+浅底用深咖 #302420 和暖橘 #d96b42，深底用奶白 #faf5eb 和亮橘 #ff824c。
+静态 SVG 跟随界面的 color-scheme，独立于主题强调色。应用图标统一使用暖白底 #faf9f5。
+启动小窗、首屏加载层和外观设置中的加载预览共用标准轮廓，按外观主题着色。
+preview.png 展示明暗字标、应用图标、托盘和浏览器小图标。
+
+在仓库根目录运行 pnpm --filter @solipaw/electron icons:generate。
+默认生成桌面端资源。追加 --cloud 一并更新官网和运营后台。修改底色时同步更新 app.icon/icon.json 的原生展示设置。
+修改网站导航标志后，更新 preview.png，并核对官网中英文标志。
+
+桌面
+- resources/icons/app.png 为 1024 像素画布，底板宽 864，图形占底板宽度的 73.3%。
+  导出 16、20、24 像素时底板宽 960，图形占 86%。图形与底板居中对齐。
+- app.ico 用于 Windows 应用、安装和卸载程序。app.icns 包含普通和 Retina 尺寸。
+  linux/ 下为 Linux 安装包使用的 16 至 1024 像素 PNG。
+- resources/app.icon/Assets/mark.png 只含标志层。打包时由 Xcode 的 actool
+  生成 macOS 资源目录和旧系统使用的 ICNS，暖白底由 Icon Composer 配置绘制。
+- Windows 和 Linux 托盘保留暖白底，运行时加绿色状态点。macOS 菜单栏的
+  trayTemplate 和 trayBusyTemplate 使用透明度轮廓，系统处理反色。
+- 启动和断网页由 Vite 直接打包启动图形和静态 SVG，不需要加载网络资源。
+
+网站与后台
+- apps/site/mark.svg 用于 GitHub Pages 官网。
+- apps/cloud/public/brand/solipaw/ 下的图形与字标用于登录和用户控制台。
+  logo.png 用于头像、邮件和站点信息。favicon.ico 含 16、32、48 像素三档，
+  apple-touch-icon.png 使用铺满画布的暖白底，系统裁切圆角。
+- apps/cloud/admin/public/ 下的 brand/solipaw/mark.svg、solipaw.png 和 favicon.ico 与网站共用相同输出。
+- 修改后需重新构建桌面应用，系统安装图标在安装新版本后更新。

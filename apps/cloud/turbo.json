@@ -1,0 +1,78 @@
+{
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "typecheck": {
+      "env": [
+        "NODE_OPTIONS"
+      ]
+    },
+    "build": {
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "PAYLOAD_SECRET",
+        "NEXT_PUBLIC_SERVER_URL",
+        "TRUSTED_CLIENT_IP_HEADER",
+        "NEXT_TELEMETRY_DISABLED",
+        "SITE_ICP_RECORD",
+        "SITE_PSB_RECORD",
+        "SOLIPAW_WEB_BUILD_DIR",
+        "SITE_OPERATOR_NAME",
+        "SITE_OPERATOR_REGION",
+        "SITE_CONTACT_EMAIL",
+        "SITE_PRIVACY_EFFECTIVE_DATE",
+        "SITE_TERMS_EFFECTIVE_DATE"
+      ],
+      "passThroughEnv": [
+        "ALIYUN_CAPTCHA_*",
+        "GOOGLE_*",
+        "RESEND_*",
+        "INVITATION_EMAIL_FROM",
+        "CLOUD_*",
+        "AWS_*",
+        "GITHUB_AUTH_ENABLED",
+        "GITHUB_REGISTRATION_ENABLED",
+        "GITHUB_CLIENT_ID",
+        "GITHUB_CLIENT_SECRET",
+        "LAUNCH_SIGNING_*",
+        "BROWSER_LEASE_SIGNING_*"
+      ]
+    },
+    "dev": {
+      "passThroughEnv": [
+        "DEV_ADMIN_EMAIL",
+        "DEV_ADMIN_PASSWORD",
+        "DATABASE_URL",
+        "PAYLOAD_SECRET",
+        "NEXT_PUBLIC_SERVER_URL",
+        "TRUSTED_CLIENT_IP_HEADER",
+        "NEXT_TELEMETRY_DISABLED",
+        "SITE_ICP_RECORD",
+        "SITE_PSB_RECORD",
+        "SOLIPAW_WEB_BUILD_DIR",
+        "SITE_OPERATOR_NAME",
+        "SITE_OPERATOR_REGION",
+        "SITE_CONTACT_EMAIL",
+        "SITE_PRIVACY_EFFECTIVE_DATE",
+        "SITE_TERMS_EFFECTIVE_DATE",
+        "ALIYUN_CAPTCHA_*",
+        "GOOGLE_*",
+        "RESEND_*",
+        "INVITATION_EMAIL_FROM",
+        "CLOUD_*",
+        "AWS_*",
+        "GITHUB_AUTH_ENABLED",
+        "GITHUB_REGISTRATION_ENABLED",
+        "GITHUB_CLIENT_ID",
+        "GITHUB_CLIENT_SECRET",
+        "LAUNCH_SIGNING_*",
+        "BROWSER_LEASE_SIGNING_*"
+      ]
+    }
+  }
+}

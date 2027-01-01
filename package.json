@@ -1,0 +1,59 @@
+{
+  "name": "solipaw",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.1.1",
+  "engines": {
+    "node": ">=24.0.0 <25",
+    "pnpm": ">=11 <12"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.18.0",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "config:doctor": "node scripts/config-doctor.mjs",
+    "setup:local": "node --import tsx scripts/setup-local.mjs",
+    "dev": "node --import tsx scripts/dev.mjs",
+    "dev:cloud": "pnpm --filter @solipaw/cloud dev",
+    "dev:admin": "pnpm --filter @solipaw/admin dev",
+    "dev:electron": "pnpm --filter @solipaw/electron dev",
+    "test:releases": "pnpm --filter @solipaw/electron deps && node --import tsx --test scripts/releases.test.mjs",
+    "test:site": "node --test scripts/site.test.mjs",
+    "test:cloud": "pnpm --filter @solipaw/electron deps && node scripts/test-cloud.mjs",
+    "test:browser-leases": "pnpm --filter @solipaw/electron deps && node scripts/test-cloud.mjs --leases",
+    "test:electron": "pnpm --filter @solipaw/electron compile && node --import tsx --test apps/electron/test/*.test.ts && node --test --test-concurrency=1 apps/electron/test/*.e2e.mjs",
+    "test:agents": "pnpm --filter @solipaw/electron deps && node --import tsx --test packages/data-tools/test/*.test.mjs packages/file-tools/test/*.test.mjs packages/task-data/test/*.test.mjs packages/agent-core/test/*.test.mjs packages/browser-use/test/*.test.mjs apps/electron/test/plugins.test.ts apps/electron/test/browser-use*.test.ts apps/electron/test/chat*.test.ts apps/electron/test/table-export.test.ts apps/electron/test/workflows.test.ts apps/electron/test/external.test.ts && pnpm --filter @solipaw/mcp-server test",
+    "deploy": "node scripts/deploy/cli.mjs",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "node scripts/check-agent-docs.mjs && eslint scripts apps/site && turbo run lint",
+    "check": "pnpm typecheck && pnpm lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:migrate": "turbo run build --filter=@solipaw/cloud^... && pnpm --filter @solipaw/cloud db:migrate",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@colbymchenry/codegraph": "1.6.4",
+    "@eslint/js": "9.39.1",
+    "@inquirer/prompts": "8.8.1",
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "@types/node": "24.13.5",
+    "commander": "15.1.0",
+    "eslint": "9.39.1",
+    "playwright-core": "1.64.1",
+    "prettier": "3.10.1",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "tsx": "4.23.15",
+    "turbo": "2.11.13",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.73.0"
+  }
+}

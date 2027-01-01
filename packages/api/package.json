@@ -1,0 +1,38 @@
+{
+  "name": "@solipaw/api",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./desktop": {
+      "types": "./dist/desktop/index.d.ts",
+      "import": "./dist/desktop/index.js",
+      "default": "./dist/desktop/index.js"
+    },
+    "./desktop/bridge": {
+      "types": "./dist/desktop/bridge.d.ts",
+      "import": "./dist/desktop/bridge.js",
+      "default": "./dist/desktop/bridge.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@orpc/contract": "1.16.1",
+    "@solipaw/browser-mirror": "workspace:*",
+    "@solipaw/contracts": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@orpc/server": "1.16.1"
+  }
+}

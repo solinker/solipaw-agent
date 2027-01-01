@@ -1,0 +1,20 @@
+# Optional, independent from the Cloud deployment. No credentials, no database volume.
+name: solipaw-dev-database
+services:
+  relay:
+    image: nginx:1.28-alpine
+    entrypoint: [nginx, -g, 'daemon off;']
+    user: nginx
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - '127.0.0.1:15432:15432'
+    networks: [default, database]
+networks:
+  database:
+    external: true
+    name: solinker-production_database

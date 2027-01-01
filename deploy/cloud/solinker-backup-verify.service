@@ -1,0 +1,10 @@
+[Unit]
+Description=Restore the newest Solinker backup into a throwaway PostgreSQL to prove it is usable
+Requires=docker.service
+After=docker.service solinker-backup.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/solinker/verify-backup.sh
+UMask=0077
+Nice=15

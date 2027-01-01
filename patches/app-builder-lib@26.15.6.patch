@@ -1,0 +1,40 @@
+diff --git a/out/node-module-collector/nodeModulesCollector.js b/out/node-module-collector/nodeModulesCollector.js
+index eb7914fead5762fbbf40ae836d9429d51daddfc6..6c780b96aaf1527b4bf6cb2106fdb58d8ed21854 100644
+--- a/out/node-module-collector/nodeModulesCollector.js
++++ b/out/node-module-collector/nodeModulesCollector.js
+@@ -27,8 +27,15 @@ class NodeModulesCollector {
+                 builder_util_1.log.debug({ manager }, "unable to determine node-linker setting; assuming non-hoisted (virtual store) layout");
+                 return false;
+             }
+-            const lines = Object.fromEntries(config.split("\n").map(line => line.split("=").map(s => s.trim())));
+-            if (lines["node-linker"] === "hoisted") {
++            // pnpm 11 prints `config list` as JSON with camelCase keys; older versions print `key=value` lines.
++            let nodeLinker;
++            try {
++                nodeLinker = JSON.parse(config).nodeLinker;
++            }
++            catch {
++                nodeLinker = Object.fromEntries(config.split("\n").map(line => line.split("=").map(s => s.trim())))["node-linker"];
++            }
++            if (nodeLinker === "hoisted") {
+                 builder_util_1.log.debug({ manager }, "node_modules are hoisted");
+                 return true;
+             }
+diff --git a/out/util/appFileCopier.js b/out/util/appFileCopier.js
+index 230f5bcd04697279ad8b43f406c9112637065c98..c60cb55b47fe50b676c575742c8f44cd6d64c425 100644
+--- a/out/util/appFileCopier.js
++++ b/out/util/appFileCopier.js
+@@ -234,7 +234,12 @@ async function collectNodeModulesWithLogging(platformPackager) {
+     const packager = platformPackager.info;
+     const { tempDirManager, appDir, projectDir } = packager;
+     const searchDirectories = Array.from(new Set([appDir, projectDir, await packager.getWorkspaceRoot()])).filter((it) => (0, builder_util_1.isEmptyOrSpaces)(it) === false);
+-    const pmApproaches = [await packager.getPackageManager(), node_module_collector_1.PM.TRAVERSAL];
++    const pm = await packager.getPackageManager();
++    // `pnpm list` reports virtual-store paths even under `nodeLinker: hoisted`, so the pnpm collector substitutes the
++    // hoisted copy for nested ones (e.g. readable-stream 3 under lazystream). A hoisted tree is a plain nested
++    // node_modules, which manual traversal resolves exactly as Node does at runtime.
++    const hoistedPnpm = pm === node_module_collector_1.PM.PNPM && (await (0, node_module_collector_1.getCollectorByPackageManager)(pm, projectDir, tempDirManager).isHoisted.value);
++    const pmApproaches = hoistedPnpm ? [node_module_collector_1.PM.TRAVERSAL] : [pm, node_module_collector_1.PM.TRAVERSAL];
+     // Validate against the as-declared (pre-extraMetadata) production dependencies so a configured
+     // `extraMetadata.dependencies` entry that isn't installed cannot reject a correct collection.
+     const deps = await resolveFirstMatchingCollection({

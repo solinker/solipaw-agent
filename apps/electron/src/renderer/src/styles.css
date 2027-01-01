@@ -1,0 +1,771 @@
+@import '@solipaw/ui/globals.css';
+
+/* Scan only actual UI sources. Workspace build artifacts and downloaded
+   binaries must never be interpreted as arbitrary Tailwind selectors. */
+@source './';
+@source '../../../../../packages/browser-mirror/src/components';
+
+/* 主抽屉与二级面板各留 0.75rem 外边距，面板之间留 0.5rem。空间不足时只覆盖主抽屉左侧。 */
+[data-slot='sheet-content'][data-secondary] {
+  --panel-width: clamp(18rem, 100% - var(--editor-width) - 2rem, 22.5rem);
+  width: var(--panel-width);
+  max-width: calc(100% - 1.5rem);
+  right: max(0.75rem, min(var(--editor-width) + 1.25rem, 100% - var(--panel-width) - 0.75rem));
+  /* 右边缘在滑动时保持原位，避免面板划过主表单。展开后留出阴影空间。 */
+  clip-path: inset(-2rem);
+  transition: translate 220ms ease-out, clip-path 220ms ease-out, opacity 220ms ease-out;
+}
+[data-slot='sheet-content'][data-secondary]:is([data-starting-style], [data-ending-style]) {
+  translate: 100% 0;
+  clip-path: inset(-2rem 100% -2rem -2rem);
+}
+[data-slot='sheet-content'][data-secondary][data-ending-style] {
+  transition-duration: 160ms;
+}
+/* 手机宽度下对齐主抽屉的左右边缘，避免并列露出两个关闭按钮。 */
+@media (width < 27rem) {
+  [data-slot='sheet-content'][data-secondary] {
+    --panel-width: calc(100% - 1.5rem);
+  }
+}
+
+/* Desktop window: the page draws its own title bar strip (DesktopTitlebar). On Windows and Linux the system draws
+   the window buttons (titleBarOverlay) at the right end; the strip leaves their width free. */
+.desktop-titlebar {
+  height: 44px;
+}
+/* Windows / Linux: the title bar strip is window chrome and the system window buttons are drawn above the page, where
+   a backdrop cannot dim them. Modal layers (sheet, dialog, alert dialog, drawer and their backdrops in packages/ui) start
+   below the strip via this variable; macOS and the plain browser leave it unset (0). Full-screen editors are the exception:
+   they cover the strip and draw their own (`.editor-titlebar`). */
+:root[data-window-titlebar='overlay'] {
+  --window-titlebar-height: 44px;
+}
+.desktop-titlebar[data-platform='darwin'] {
+  padding-left: 86px;
+}
+.desktop-titlebar[data-platform='darwin'][data-fullscreen='true'] {
+  padding-left: 8px;
+}
+.desktop-titlebar:not([data-platform='darwin']) {
+  padding-right: max(138px, calc(100vw - env(titlebar-area-width, calc(100vw - 138px))));
+}
+/* Linux (GTK) window buttons take less room than the Windows 3 × 46px; leave exactly their width so the update button
+   sits one button gap away from them. */
+.desktop-titlebar[data-platform='linux'] {
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 113px)));
+}
+.desktop-titlebar:not([data-platform='darwin'])[data-fullscreen='true'] {
+  padding-right: 12px;
+}
+/* Workbench top bar (WorkbenchTopBar), in the sidebar colour: Windows / Linux leave the system window buttons
+   (titleBarOverlay) free at the right end. macOS has no top bar (MacTitlebar). */
+.workbench-topbar {
+  height: 44px;
+}
+.workbench-topbar[data-platform='win32'] {
+  padding-right: max(138px, calc(100vw - env(titlebar-area-width, calc(100vw - 138px))));
+}
+.workbench-topbar[data-platform='linux'] {
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 113px)));
+}
+.workbench-topbar:not([data-platform='darwin'])[data-fullscreen='true'] {
+  padding-right: 0;
+}
+.desktop-drag-region {
+  -webkit-app-region: drag;
+  app-region: drag;
+  user-select: none;
+}
+/* macOS surface: the toolbar row (44px, MacToolbar) already sits above the page, so page headers only keep a small
+   top gap. Same header position whether the sidebar is open or collapsed. */
+[data-mac-surface] [data-page-header] {
+  padding-top: 4px;
+}
+/* Portals leave their trigger's no-drag container; their rectangles must also
+   exclude native dragging when they overlap the title bar, regardless of z-index. */
+.desktop-no-drag,
+[data-slot='select-content'],
+[data-slot='combobox-content'],
+[data-slot='dropdown-menu-content'],
+[data-slot='dropdown-menu-sub-content'],
+[data-slot='context-menu-content'],
+[data-slot='context-menu-sub-content'],
+[data-slot='menubar-content'],
+[data-slot='menubar-sub-content'],
+[data-slot='popover-content'],
+[data-slot='hover-card-content'],
+[data-slot='tooltip-content'],
+[data-slot='dialog-content'],
+[data-slot='dialog-overlay'],
+[data-slot='alert-dialog-content'],
+[data-slot='alert-dialog-overlay'],
+[data-slot='sheet-content'],
+[data-slot='sheet-overlay'],
+[data-slot='drawer-popup'],
+[data-slot='drawer-overlay'],
+[data-slot='drawer-viewport'][data-modal='true'] {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* Controls inside a draggable strip (the macOS workspace top row) must stay clickable. A no-drag rectangle only
+   cuts out the drag region that precedes it in document order, so the strip comes first in its container. */
+button,
+a[href],
+input,
+select,
+textarea,
+summary,
+[role='button'],
+[role='tab'],
+[role='switch'],
+[role='menuitem'],
+[role='combobox'] {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* Clipped portal descendants do not contribute separate rectangles to window dragging. */
+:is(
+    [data-slot='select-content'],
+    [data-slot='combobox-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='popover-content'],
+    [data-slot='hover-card-content'],
+    [data-slot='tooltip-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='sheet-content'],
+    [data-slot='drawer-popup']
+  )
+  :not(.desktop-drag-region, .desktop-drag-region *) {
+  -webkit-app-region: initial;
+  app-region: initial;
+}
+
+/* 特色氛围主题（四季插画 / 国风次元 / 科技极简高反差）的纯 CSS 动效与表面质感。
+   全部遵循“减少动画”（`data-appearance-motion='reduce'` 或系统 `prefers-reduced-motion`）。 */
+.theme-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  opacity: var(--snow-opacity, 0.72);
+  will-change: transform;
+  animation: theme-snow-fall var(--snow-dur, 12s) linear var(--snow-delay, 0s) infinite;
+}
+.theme-snowflake[data-mode='dark'] {
+  background: radial-gradient(circle, #ffffff 35%, rgba(186, 224, 255, 0.45) 75%, transparent 100%);
+  box-shadow: 0 0 6px rgba(186, 224, 255, 0.55);
+}
+.theme-snowflake[data-mode='light'] {
+  background: radial-gradient(circle, #ffffff 45%, rgba(145, 198, 240, 0.85) 85%, transparent 100%);
+  box-shadow: 0 0 4px rgba(102, 160, 212, 0.45);
+}
+
+.theme-petal {
+  position: absolute;
+  top: -16px;
+  border-radius: 75% 0 75% 0;
+  opacity: var(--petal-opacity, 0.78);
+  will-change: transform;
+  animation: theme-petal-fall var(--petal-dur, 13s) linear var(--petal-delay, 0s) infinite;
+}
+.theme-petal[data-mode='light'] {
+  background: linear-gradient(135deg, #ffd6e6 0%, #f58cb4 65%, #e7699a 100%);
+  box-shadow: 0 1px 3px rgba(209, 75, 122, 0.22);
+}
+.theme-petal[data-mode='dark'] {
+  background: linear-gradient(135deg, #ffe2ef 0%, #f796bc 60%, #d95889 100%);
+  box-shadow: 0 0 7px rgba(247, 150, 188, 0.45);
+}
+
+.theme-star,
+.theme-pixel-star {
+  position: absolute;
+  background: #fff4cc;
+  box-shadow: 0 0 6px rgba(255, 244, 204, 0.8);
+  animation: theme-star-twinkle 3.4s ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+.theme-star {
+  border-radius: 9999px;
+}
+
+.theme-firefly {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff8c2 25%, #f5d04c 60%, transparent 100%);
+  box-shadow: 0 0 10px 2px rgba(245, 208, 76, 0.65);
+  will-change: transform, opacity;
+  animation: theme-firefly-float var(--ff-dur, 6.5s) ease-in-out var(--ff-delay, 0s) infinite;
+}
+
+.theme-pixel-cloud {
+  will-change: transform;
+  animation: theme-cloud-drift var(--cloud-dur, 42s) linear var(--cloud-delay, 0s) infinite;
+}
+
+.theme-maple-leaf {
+  position: absolute;
+  top: -18px;
+  opacity: var(--leaf-opacity, 0.78);
+  will-change: transform;
+  animation: theme-maple-fall var(--leaf-dur, 14s) linear var(--leaf-delay, 0s) infinite;
+  filter: drop-shadow(0 1px 2px rgba(92, 34, 16, 0.22));
+}
+.theme-maple-leaf[data-mode='dark'] {
+  filter: drop-shadow(0 0 5px rgba(235, 118, 56, 0.32));
+}
+
+.theme-ember {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff3c4 20%, #f59e42 62%, transparent 100%);
+  box-shadow: 0 0 9px 2px rgba(245, 158, 66, 0.55);
+  will-change: transform, opacity;
+  animation: theme-ember-rise var(--ember-dur, 7.5s) ease-in-out var(--ember-delay, 0s) infinite;
+}
+
+.theme-starfall-star {
+  position: absolute;
+  border-radius: 9999px;
+  animation: theme-star-twinkle 3.6s ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+.theme-starfall-star[data-mode='dark'] {
+  background: #fff4cc;
+  box-shadow: 0 0 7px rgba(255, 232, 168, 0.85);
+}
+.theme-starfall-star[data-mode='light'] {
+  background: #7c78d6;
+  box-shadow: 0 0 5px rgba(108, 104, 196, 0.5);
+}
+
+.theme-shooting-star {
+  position: absolute;
+  height: 1.5px;
+  border-radius: 9999px;
+  transform-origin: left center;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: theme-shooting-star var(--meteor-dur, 11s) ease-out var(--meteor-delay, 0s) infinite;
+}
+.theme-shooting-star[data-mode='dark'] {
+  background: linear-gradient(90deg, rgba(255, 244, 200, 0.95) 0%, rgba(168, 180, 255, 0.45) 45%, transparent 100%);
+  box-shadow: 0 0 6px rgba(255, 236, 175, 0.65);
+}
+.theme-shooting-star[data-mode='light'] {
+  background: linear-gradient(90deg, rgba(96, 92, 198, 0.72) 0%, rgba(196, 166, 92, 0.35) 50%, transparent 100%);
+}
+
+.theme-orbit-slow {
+  transform-origin: center;
+  animation: theme-orbit-spin 80s linear infinite;
+}
+
+.theme-bamboo-leaf {
+  position: absolute;
+  top: -14px;
+  border-radius: 85% 5% 85% 5%;
+  opacity: var(--bamboo-opacity, 0.58);
+  will-change: transform;
+  animation: theme-bamboo-fall var(--bamboo-dur, 16s) linear var(--bamboo-delay, 0s) infinite;
+}
+.theme-bamboo-leaf[data-mode='light'] {
+  background: linear-gradient(135deg, #2d7a67 0%, #4b9480 65%, #7ab5a2 100%);
+}
+.theme-bamboo-leaf[data-mode='dark'] {
+  background: linear-gradient(135deg, #88d6c2 0%, #4ca691 65%, #2e6e60 100%);
+  box-shadow: 0 0 5px rgba(114, 202, 180, 0.28);
+}
+
+.theme-ink-mist {
+  will-change: transform;
+  animation: theme-mist-drift var(--mist-dur, 28s) ease-in-out var(--mist-delay, 0s) infinite alternate;
+}
+
+.theme-rain-streak {
+  position: absolute;
+  top: -40px;
+  width: 1.5px;
+  border-radius: 9999px;
+  opacity: var(--rain-opacity, 0.48);
+  will-change: transform;
+  animation: theme-rain-fall var(--rain-dur, 2s) linear var(--rain-delay, 0s) infinite;
+}
+.theme-rain-streak[data-mode='light'] {
+  background: linear-gradient(180deg, transparent 0%, rgba(14, 134, 158, 0.55) 75%, rgba(14, 134, 158, 0.85) 100%);
+}
+.theme-rain-streak[data-mode='dark'][data-tint='cyan'] {
+  background: linear-gradient(180deg, transparent 0%, rgba(34, 211, 238, 0.55) 70%, rgba(186, 248, 255, 0.92) 100%);
+  box-shadow: 0 0 5px rgba(34, 211, 238, 0.4);
+}
+.theme-rain-streak[data-mode='dark'][data-tint='pink'] {
+  background: linear-gradient(180deg, transparent 0%, rgba(244, 63, 142, 0.48) 70%, rgba(255, 179, 212, 0.88) 100%);
+  box-shadow: 0 0 5px rgba(244, 63, 142, 0.35);
+}
+
+.theme-steam-rise {
+  animation: theme-steam-rise 3.2s ease-in-out infinite;
+}
+
+.theme-terminal-grid[data-mode='light'] {
+  background-image: radial-gradient(circle, rgba(0, 122, 61, 0.16) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(0, 0, 0, 0.15) 26%, rgba(0, 0, 0, 0.9) 100%);
+}
+.theme-terminal-grid[data-mode='dark'] {
+  background-image:
+    radial-gradient(circle, rgba(24, 224, 124, 0.2) 1px, transparent 1.2px),
+    radial-gradient(circle at 50% 0%, rgba(24, 224, 124, 0.12), transparent 52%);
+  background-size: 18px 18px, 100% 100%;
+  mask-image: radial-gradient(ellipse 76% 74% at 50% 50%, rgba(0, 0, 0, 0.22) 24%, rgba(0, 0, 0, 0.96) 100%);
+}
+.theme-terminal-scanlines {
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 2px,
+    rgba(24, 224, 124, 0.032) 2px 3px
+  );
+}
+.theme-terminal-sweep {
+  top: -64px;
+  will-change: transform;
+  animation: theme-terminal-sweep 9.5s linear infinite;
+}
+.theme-terminal-sweep[data-mode='dark'] {
+  background: linear-gradient(180deg, transparent 0%, rgba(24, 224, 124, 0.12) 78%, rgba(24, 224, 124, 0.34) 98%, transparent 100%);
+}
+.theme-terminal-sweep[data-mode='light'] {
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 122, 61, 0.06) 80%, rgba(0, 122, 61, 0.16) 98%, transparent 100%);
+}
+[data-theme-scope='preview'] .theme-terminal-sweep {
+  animation-name: theme-terminal-sweep-local;
+}
+.theme-terminal-blink {
+  animation: theme-terminal-blink 1.6s steps(2, end) infinite;
+}
+.theme-eq-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: theme-eq-bar 1.5s ease-in-out var(--eq-delay, 0s) infinite;
+}
+
+.theme-blueprint-grid[data-mode='light'] {
+  background-image:
+    linear-gradient(to right, rgba(0, 82, 204, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 204, 0.11) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 82, 204, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 204, 0.05) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, rgba(0, 0, 0, 0.18) 24%, rgba(0, 0, 0, 0.92) 100%);
+}
+.theme-blueprint-grid[data-mode='dark'] {
+  background-image:
+    linear-gradient(to right, rgba(90, 169, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(90, 169, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(to right, rgba(90, 169, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(90, 169, 255, 0.07) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(0, 0, 0, 0.22) 22%, rgba(0, 0, 0, 0.96) 100%);
+}
+
+.theme-bauhaus-grid[data-mode='light'] {
+  background-image:
+    linear-gradient(to right, rgba(10, 10, 10, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 28%, rgba(0, 0, 0, 0.85) 100%);
+}
+.theme-bauhaus-grid[data-mode='dark'] {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 28%, rgba(0, 0, 0, 0.9) 100%);
+}
+.theme-bauhaus-shift {
+  animation: theme-bauhaus-shift 6.4s ease-in-out infinite;
+}
+.theme-bauhaus-dial {
+  animation: theme-orbit-spin 18s linear infinite;
+}
+
+.theme-gold-mote {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  animation: theme-ember-rise var(--mote-dur, 8.5s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+.theme-gold-mote[data-mode='dark'] {
+  background: radial-gradient(circle, #fff4cc 20%, #f5b82e 65%, transparent 100%);
+  box-shadow: 0 0 8px 1px rgba(245, 184, 46, 0.58);
+}
+.theme-gold-mote[data-mode='light'] {
+  background: radial-gradient(circle, #d9931c 35%, rgba(166, 99, 0, 0.35) 75%, transparent 100%);
+}
+
+.theme-manga-halftone[data-mode='light'] {
+  background-image: radial-gradient(circle, rgba(22, 22, 28, 0.11) 1.25px, transparent 1.35px);
+  background-size: 12px 12px;
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, transparent 32%, rgba(0, 0, 0, 0.85) 100%);
+}
+.theme-manga-halftone[data-mode='dark'] {
+  background-image:
+    radial-gradient(circle, rgba(34, 211, 238, 0.14) 1.25px, transparent 1.35px),
+    radial-gradient(circle at 88% 12%, rgba(244, 63, 142, 0.16), transparent 36%),
+    radial-gradient(circle at 12% 86%, rgba(34, 211, 238, 0.14), transparent 38%);
+  background-size: 14px 14px, 100% 100%, 100% 100%;
+  mask-image: radial-gradient(ellipse 74% 74% at 50% 50%, rgba(0, 0, 0, 0.25) 28%, rgba(0, 0, 0, 0.95) 100%);
+}
+.theme-manga-scanlines {
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 3px,
+    rgba(34, 211, 238, 0.03) 3px 4px
+  );
+}
+
+.theme-sticker-bob {
+  animation: theme-sticker-bob 4.4s ease-in-out var(--bob-delay, 0s) infinite;
+}
+@keyframes theme-snow-fall {
+  0% {
+    transform: translate3d(0, -10%, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 16px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 16px) * -0.4), 108vh, 0);
+  }
+}
+
+@keyframes theme-petal-fall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate3d(1, 0.5, 0.2, 0deg);
+  }
+  50% {
+    transform: translate3d(var(--petal-drift, 32px), 52vh, 0) rotate3d(0.6, 1, 0.4, 195deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--petal-drift, 32px) * 1.6), 108vh, 0) rotate3d(1, 0.4, 0.7, 380deg);
+  }
+}
+
+/* 在预览卡片与缩略图里改用容器内百分比高度下落，避免 108vh 太快划过 */
+[data-theme-scope='preview'] .theme-snowflake,
+[data-theme-scope='thumb'] .theme-snowflake {
+  animation-name: theme-snow-fall-local;
+}
+[data-theme-scope='preview'] .theme-petal,
+[data-theme-scope='thumb'] .theme-petal {
+  animation-name: theme-petal-fall-local;
+}
+[data-theme-scope='preview'] .theme-maple-leaf,
+[data-theme-scope='thumb'] .theme-maple-leaf {
+  animation-name: theme-maple-fall-local;
+}
+[data-theme-scope='preview'] .theme-bamboo-leaf,
+[data-theme-scope='thumb'] .theme-bamboo-leaf {
+  animation-name: theme-bamboo-fall-local;
+}
+[data-theme-scope='preview'] .theme-rain-streak,
+[data-theme-scope='thumb'] .theme-rain-streak {
+  animation-name: theme-rain-fall-local;
+}
+
+@keyframes theme-snow-fall-local {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 12px), 170px, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 12px) * -0.4), 340px, 0);
+  }
+}
+
+@keyframes theme-petal-fall-local {
+  0% {
+    transform: translate3d(0, 0, 0) rotate3d(1, 0.5, 0.2, 0deg);
+  }
+  50% {
+    transform: translate3d(var(--petal-drift, 20px), 170px, 0) rotate3d(0.6, 1, 0.4, 195deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--petal-drift, 20px) * 1.5), 340px, 0) rotate3d(1, 0.4, 0.7, 380deg);
+  }
+}
+
+@keyframes theme-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes theme-firefly-float {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: translate3d(0, 0, 0) scale(0.85);
+  }
+  35% {
+    opacity: 0.95;
+    transform: translate3d(14px, -18px, 0) scale(1.15);
+  }
+  70% {
+    opacity: 0.55;
+    transform: translate3d(-10px, -28px, 0) scale(0.95);
+  }
+}
+
+@keyframes theme-cloud-drift {
+  0% {
+    transform: translateX(-90px);
+  }
+  100% {
+    transform: translateX(calc(100vw + 90px));
+  }
+}
+[data-theme-scope='preview'] .theme-pixel-cloud {
+  animation-name: theme-cloud-drift-local;
+}
+@keyframes theme-cloud-drift-local {
+  0% {
+    transform: translateX(-60px);
+  }
+  100% {
+    transform: translateX(300px);
+  }
+}
+
+@keyframes theme-sticker-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+
+@keyframes theme-maple-fall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate3d(0.4, 0.8, 0.5, 0deg);
+  }
+  50% {
+    transform: translate3d(var(--leaf-drift, 30px), 52vh, 0) rotate3d(0.8, 0.4, 0.6, 175deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--leaf-drift, 30px) * -0.35), 108vh, 0) rotate3d(0.5, 0.9, 0.4, 340deg);
+  }
+}
+
+@keyframes theme-maple-fall-local {
+  0% {
+    transform: translate3d(0, 0, 0) rotate3d(0.4, 0.8, 0.5, 0deg);
+  }
+  50% {
+    transform: translate3d(var(--leaf-drift, 20px), 170px, 0) rotate3d(0.8, 0.4, 0.6, 175deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--leaf-drift, 20px) * -0.35), 340px, 0) rotate3d(0.5, 0.9, 0.4, 340deg);
+  }
+}
+
+@keyframes theme-ember-rise {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: translate3d(0, 0, 0) scale(0.85);
+  }
+  45% {
+    opacity: 0.92;
+    transform: translate3d(8px, -20px, 0) scale(1.12);
+  }
+  80% {
+    opacity: 0.45;
+    transform: translate3d(-6px, -36px, 0) scale(0.92);
+  }
+}
+
+@keyframes theme-shooting-star {
+  0%,
+  72% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(148deg) scaleX(0.35);
+  }
+  78% {
+    opacity: 0.95;
+    transform: translate3d(-34px, 21px, 0) rotate(148deg) scaleX(1);
+  }
+  92% {
+    opacity: 0;
+    transform: translate3d(-135px, 84px, 0) rotate(148deg) scaleX(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-135px, 84px, 0) rotate(148deg) scaleX(0.35);
+  }
+}
+
+@keyframes theme-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes theme-bamboo-fall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(18deg);
+  }
+  50% {
+    transform: translate3d(var(--bamboo-drift, 40px), 52vh, 0) rotate(68deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--bamboo-drift, 40px) * 1.45), 108vh, 0) rotate(28deg);
+  }
+}
+
+@keyframes theme-bamboo-fall-local {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(18deg);
+  }
+  50% {
+    transform: translate3d(var(--bamboo-drift, 26px), 170px, 0) rotate(68deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--bamboo-drift, 26px) * 1.45), 340px, 0) rotate(28deg);
+  }
+}
+
+@keyframes theme-mist-drift {
+  0% {
+    transform: translateX(-4%);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(4%);
+    opacity: 0.88;
+  }
+}
+
+@keyframes theme-rain-fall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(11deg);
+  }
+  100% {
+    transform: translate3d(-52px, 112vh, 0) rotate(11deg);
+  }
+}
+
+@keyframes theme-rain-fall-local {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(11deg);
+  }
+  100% {
+    transform: translate3d(-24px, 340px, 0) rotate(11deg);
+  }
+}
+
+@keyframes theme-steam-rise {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: translateY(1.5px);
+  }
+  50% {
+    opacity: 0.88;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes theme-terminal-sweep {
+  0% {
+    transform: translateY(-10%);
+  }
+  100% {
+    transform: translateY(115vh);
+  }
+}
+
+@keyframes theme-terminal-sweep-local {
+  0% {
+    transform: translateY(-20px);
+  }
+  100% {
+    transform: translateY(340px);
+  }
+}
+
+@keyframes theme-terminal-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes theme-eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes theme-bauhaus-shift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-5px, 5px);
+  }
+}
+
+:root[data-appearance-motion='reduce'] .theme-anim,
+[data-appearance-preview-motion='reduce'] .theme-anim {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-anim { animation: none !important; }
+}
+
+html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none; }
+@keyframes startup-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.startup-progress-bar {
+  animation: startup-progress 1.4s ease-in-out -0.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startup-progress-bar {
+    width: 100%;
+    animation: none;
+    opacity: 0.45;
+  }
+}

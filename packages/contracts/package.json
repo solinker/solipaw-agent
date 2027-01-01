@@ -1,0 +1,40 @@
+{
+  "name": "@solipaw/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./ai-catalog": {
+      "types": "./dist/ai-catalog.d.ts",
+      "default": "./dist/ai-catalog.js"
+    },
+    "./ai-catalog-seed": {
+      "types": "./dist/ai-catalog-seed.d.ts",
+      "default": "./dist/ai-catalog-seed.js"
+    },
+    "./appearance-preferences": {
+      "types": "./dist/appearance-preferences.d.ts",
+      "import": "./dist/appearance-preferences.js",
+      "default": "./dist/appearance-preferences.js"
+    },
+    "./desktop-release": {
+      "types": "./dist/desktop-release.d.ts",
+      "import": "./dist/desktop-release.js",
+      "default": "./dist/desktop-release.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  }
+}

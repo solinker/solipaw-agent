@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "solipaw": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/solipaw/packages/mcp-server/src/stdio.js"],
+      "env": {
+        "SOLIPAW_SESSION": "${SOLIPAW_SESSION}"
+      }
+    }
+  }
+}

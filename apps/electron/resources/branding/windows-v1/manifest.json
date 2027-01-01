@@ -1,0 +1,73 @@
+{
+  "format": "32-bit RGBA / sRGB",
+  "generated": [
+    {
+      "file": "png/tray/16.png",
+      "size": 16,
+      "source": "source/tray-small.png",
+      "transparentPixels": 71
+    },
+    {
+      "file": "png/tray/20.png",
+      "size": 20,
+      "source": "source/tray-small.png",
+      "transparentPixels": 130
+    },
+    {
+      "file": "png/tray/24.png",
+      "size": 24,
+      "source": "source/tray-small.png",
+      "transparentPixels": 212
+    },
+    {
+      "file": "png/tray/32.png",
+      "size": 32,
+      "source": "source/tray-detail.png",
+      "transparentPixels": 404
+    },
+    {
+      "file": "png/tray/40.png",
+      "size": 40,
+      "source": "source/tray-detail.png",
+      "transparentPixels": 674
+    },
+    {
+      "file": "png/tray/48.png",
+      "size": 48,
+      "source": "source/tray-detail.png",
+      "transparentPixels": 1005
+    },
+    {
+      "file": "png/tray/64.png",
+      "size": 64,
+      "source": "source/tray-detail.png",
+      "transparentPixels": 1852
+    },
+    {
+      "file": "tray.ico",
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64
+      ],
+      "bytes": 16364,
+      "validatedEmbeddedPNGs": 7
+    },
+    {
+      "file": "tray-master.png",
+      "size": 1024,
+      "source": "source/tray-detail.png",
+      "transparentPixels": 542408
+    },
+    {
+      "file": "tray-small-master.png",
+      "size": 1024,
+      "source": "source/tray-small.png",
+      "transparentPixels": 536950
+    }
+  ]
+}

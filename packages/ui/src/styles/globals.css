@@ -1,0 +1,340 @@
+@import 'tailwindcss' source(none);
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+/* 共享组件只扫描本包源码；应用在自己的样式表里追加各自的 @source。 */
+@source '../components';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--ui-font-family);
+  /* Titles share the UI stack so CJK headings never fall back to a system serif such as SimSun. */
+  --font-display: var(--ui-font-family);
+  --font-sans: var(--ui-font-family);
+  --font-mono: var(--code-font-family);
+  --text-xs: calc(var(--ui-font-size) - 2px);
+  --text-sm: var(--ui-font-size);
+  --text-base: calc(var(--ui-font-size) + 2px);
+  --text-lg: calc(var(--ui-font-size) + 4px);
+  --text-xl: calc(var(--ui-font-size) + 6px);
+  --text-2xl: calc(var(--ui-font-size) + 10px);
+  --text-3xl: calc(var(--ui-font-size) + 16px);
+  --text-4xl: calc(var(--ui-font-size) + 22px);
+  --text-5xl: calc(var(--ui-font-size) + 34px);
+  --color-brand: var(--brand);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-primary-hover: var(--primary-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-input-hover: var(--input-hover);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-active: var(--destructive-active);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-muted-hover: var(--muted-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-active: var(--primary-active);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-surface-dark: var(--surface-dark);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-soft: var(--on-dark-soft);
+  --color-accent-teal: var(--accent-teal);
+  --color-accent-amber: var(--accent-amber);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --ui-font-family:
+    var(--font-body, Inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --content-font-family: var(--ui-font-family);
+  --code-font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --ui-font-size: 14px;
+  --content-font-size: 14px;
+  --code-font-size: 14px;
+  --graph-label-size: max(10px, calc(var(--ui-font-size) - 4px));
+  --ui-caption-size: max(11px, calc(var(--ui-font-size) - 3px));
+  --graph-caption-size: var(--ui-caption-size);
+  --ui-small-size: calc(var(--ui-font-size) - 1px);
+  --ui-compact-size: calc(var(--ui-font-size) - 1.2px);
+  --composer-shadow: color-mix(in srgb, var(--foreground) 45%, transparent);
+  --brand: #cc785c;
+  --launch-ink: #302420;
+  --launch-accent: #d96b42;
+  --link: #a9583e;
+  --link-hover: #884631;
+  --primary-hover: #914a33;
+  --success: #267843;
+  --warning: #8a6100;
+  --info: #2863a4;
+  --code-background: #f5f0e8;
+  --code-foreground: #252523;
+  --code-comment: #6c6a64;
+  --code-keyword: #8e3f73;
+  --code-string: #267843;
+  --code-number: #8a6100;
+  --code-function: #2863a4;
+  --code-type: #7a4696;
+  --code-punctuation: #6c6a64;
+  --background: #faf9f5;
+  --foreground: #141413;
+  --card: #faf9f5;
+  --card-foreground: #141413;
+  --popover: #faf9f5;
+  --popover-foreground: #141413;
+  --primary: #a9583e;
+  --primary-active: #a9583e;
+  --primary-foreground: #ffffff;
+  --secondary: #efe9de;
+  --secondary-hover: #e5dfd5;
+  --secondary-foreground: #252523;
+  --muted: #f5f0e8;
+  --muted-hover: #ebe6de;
+  --muted-foreground: #6c6a64;
+  --accent: #efe9de;
+  --accent-foreground: #141413;
+  --destructive: #c64545;
+  --destructive-muted: #f7e7e4;
+  --destructive-hover: #f4ded9;
+  --destructive-active: #f1d5ce;
+  --border: #e6dfd8;
+  --input: #e6dfd8;
+  --input-background: var(--card);
+  --input-hover: var(--muted);
+  --ring: #cc785c;
+  --chart-1: #cc785c;
+  --chart-2: #5db8a6;
+  --chart-3: #e8a55a;
+  --chart-4: #6c6a64;
+  --chart-5: #252320;
+  --radius: 0.5rem;
+  --sidebar: #f5f0e8;
+  --sidebar-foreground: #252523;
+  --sidebar-primary: #a9583e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8e0d2;
+  --sidebar-accent-foreground: #141413;
+  --sidebar-border: #e6dfd8;
+  --sidebar-ring: #cc785c;
+  --surface-dark: #181715;
+  --on-dark: #faf9f5;
+  --on-dark-soft: #a09d96;
+  --accent-teal: #5db8a6;
+  --accent-amber: #e8a55a;
+}
+
+.dark {
+  --launch-ink: #faf5eb;
+  --launch-accent: #ff824c;
+  --link: #e7a38a;
+  --link-hover: #f3bba6;
+  --primary-hover: #9b5139;
+  --primary-active: #94533e;
+  --success: #84c896;
+  --warning: #ebbd66;
+  --info: #88b7e8;
+  --code-background: #252320;
+  --code-foreground: #faf9f5;
+  --code-comment: #a09d96;
+  --code-keyword: #e5a4cf;
+  --code-string: #84c896;
+  --code-number: #ebbd66;
+  --code-function: #88b7e8;
+  --code-type: #c8a7e1;
+  --code-punctuation: #a09d96;
+  --background: #181715;
+  --foreground: #faf9f5;
+  --card: #252320;
+  --card-foreground: #faf9f5;
+  --popover: #252320;
+  --popover-foreground: #faf9f5;
+  --primary: #a9583e;
+  --primary-foreground: #ffffff;
+  --secondary: #252320;
+  --secondary-hover: #302e2a;
+  --secondary-foreground: #faf9f5;
+  --muted: #252320;
+  --muted-hover: #302e2a;
+  --muted-foreground: #a09d96;
+  --accent: #252320;
+  --accent-foreground: #faf9f5;
+  --destructive: #e47771;
+  --destructive-muted: #332522;
+  --destructive-hover: #3d2927;
+  --destructive-active: #452c29;
+  --border: #393631;
+  --input: #393631;
+  --input-background: #282623;
+  --input-hover: #33302c;
+  --ring: #cc785c;
+  --chart-1: #cc785c;
+  --chart-2: #5db8a6;
+  --chart-3: #e8a55a;
+  --chart-4: #a09d96;
+  --chart-5: #faf9f5;
+  --sidebar: #1f1e1b;
+  --sidebar-foreground: #faf9f5;
+  --sidebar-primary: #a9583e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #252320;
+  --sidebar-accent-foreground: #faf9f5;
+  --sidebar-border: #393631;
+  --sidebar-ring: #cc785c;
+  --surface-dark: #181715;
+  --on-dark: #faf9f5;
+  --on-dark-soft: #a09d96;
+  --accent-teal: #5db8a6;
+  --accent-amber: #e8a55a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: calc(var(--ui-font-size) + 2px);
+  }
+  html {
+    @apply font-sans;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 26%, transparent);
+  }
+}
+
+/* Reading and code scales are independent of rem-based shell geometry. */
+.appearance-content {
+  font-family: var(--content-font-family);
+  font-size: var(--content-font-size);
+  line-height: 1.7142857143;
+}
+[data-appearance-input] {
+  font-family: var(--content-font-family);
+  font-size: var(--content-font-size);
+  line-height: 1.7142857143;
+}
+@media (pointer: coarse) {
+  [data-appearance-input] {
+    font-size: max(16px, var(--content-font-size));
+  }
+}
+.appearance-code,
+textarea.font-mono {
+  font-family: var(--code-font-family);
+  font-size: calc(var(--code-font-size) - 1px);
+  line-height: 1.62;
+}
+
+/* 保持 S 主体不动，亮点经过中间和右侧时依次带起尾环与尾尖。 */
+.launch-indicator {
+  --launch-cycle: 1.8s ease-in-out infinite;
+}
+.launch-indicator .launch-band {
+  animation: launch-band var(--launch-cycle);
+}
+.launch-indicator .launch-tip {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: launch-tip var(--launch-cycle);
+}
+@keyframes launch-band {
+  0%, 16%, 52%, 100% { transform: none; }
+  34% { transform: translateY(-3%); }
+}
+@keyframes launch-tip {
+  0%, 28%, 72%, 100% { transform: none; }
+  50% { transform: translateY(-10%) rotate(-9deg); }
+}
+.launch-trail {
+  position: relative;
+  width: 33px;
+  height: 5px;
+  color: var(--launch-accent);
+}
+.launch-trail::before,
+.launch-trail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  border-radius: 999px;
+}
+.launch-trail::before {
+  width: 5px;
+  margin: auto;
+  box-shadow: -14px 0, 14px 0;
+  opacity: 0.32;
+}
+.launch-trail::after {
+  clip-path: inset(0 14px round 999px);
+  animation: launch-trail var(--launch-cycle);
+}
+@keyframes launch-trail {
+  0%, 6%, 94%, 100% { clip-path: inset(0 28px 0 0 round 999px); }
+  16%, 84% { clip-path: inset(0 14px 0 0 round 999px); }
+  25%, 75% { clip-path: inset(0 14px 0 14px round 999px); }
+  34%, 66% { clip-path: inset(0 0 0 14px round 999px); }
+  44%, 56% { clip-path: inset(0 0 0 28px round 999px); }
+}
+
+[data-appearance-preview-motion='reduce'] .launch-indicator *,
+[data-appearance-preview-motion='reduce'] .launch-indicator *::after {
+  animation: none;
+}
+
+html[data-appearance-motion='reduce'] *,
+html[data-appearance-motion='reduce'] *::before,
+html[data-appearance-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

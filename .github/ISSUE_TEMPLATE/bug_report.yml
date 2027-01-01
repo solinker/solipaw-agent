@@ -1,0 +1,39 @@
+name: Bug report / 错误报告
+description: Report a problem with SoliPaw / 反馈使用中遇到的问题
+title: '[Bug] '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        公开报告请使用虚构数据，删除密钥、配对码、Cookie 和个人信息。安全问题请先阅读 [安全说明](https://github.com/solinker/solipaw-agent/blob/main/SECURITY.md)。
+        Use fictional data and remove keys, pairing codes, cookies and personal details. For vulnerabilities, follow [SECURITY.md](https://github.com/solinker/solipaw-agent/blob/main/SECURITY.md).
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 从哪里开始，做了哪些操作？ / Where did you start and what did you do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际与预期结果 / Actual and expected results
+      description: 发生了什么？期望看到什么？ / What happened and what did you expect?
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 系统和版本 / Environment
+      description: 操作系统、SoliPaw 版本或提交号、相关浏览器版本 / OS, SoliPaw version or commit and browser version if relevant
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 已脱敏的截图或错误片段 / Redacted screenshots or short error excerpts

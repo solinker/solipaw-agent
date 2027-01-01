@@ -1,0 +1,21 @@
+/** preload 与 main 共用的 IPC 通道名；不引入任何依赖，preload 打包时保持精简。 */
+export const IPC = {
+  shellGet: 'shell:get',
+  shellExecute: 'shell:execute',
+  shellUpdated: 'shell:updated',
+  appearanceRead: 'appearance:read',
+  appearanceSave: 'appearance:save',
+  appearanceGet: 'appearance:get',
+  appearanceSet: 'appearance:set',
+  backgroundGet: 'background:get',
+  backgroundSet: 'background:set',
+  navigate: 'app:navigate',
+  pickFile: 'app:pick-file',
+  pickFolder: 'app:pick-folder',
+  pickPaths: 'app:pick-paths',
+  reportError: 'app:report-error',
+  testNotification: 'app:test-notification',
+  clearCache: 'app:clear-cache',
+  coreConnect: 'core:connect',
+  corePort: 'core:port',
+} as const

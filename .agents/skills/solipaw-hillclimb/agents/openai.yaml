@@ -1,0 +1,3 @@
+interface:
+  display_name: 'Solipaw 逐轮优化'
+  short_description: '固定评测条件，逐轮优化一个指标并检查正确性与权限边界'

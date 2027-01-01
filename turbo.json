@@ -1,0 +1,81 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalDependencies": [
+    "tsconfig.base.json",
+    "eslint.config.mjs",
+    ".prettierrc",
+    "scripts/build-package.mjs"
+  ],
+  "globalEnv": [
+    "NODE_ENV"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        "generated/**",
+        "out/**",
+        ".vite/**",
+        ".next/**",
+        "!.next/cache/**"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "PAYLOAD_SECRET",
+        "AI_CATALOG_PUBLIC_KEY",
+        "SOLIPAW_DESKTOP_EDITION",
+        "SOLIPAW_CHROME_STORE_ID",
+        "SOLIPAW_EDGE_STORE_ID",
+        "NEXT_PUBLIC_SERVER_URL",
+        "TRUSTED_CLIENT_IP_HEADER",
+        "NEXT_TELEMETRY_DISABLED"
+      ],
+      "passThroughEnv": [
+        "ALIYUN_CAPTCHA_*",
+        "GOOGLE_AUTH_ENABLED",
+        "GOOGLE_REGISTRATION_ENABLED",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*"
+      ]
+    },
+    "dev": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "PAYLOAD_SECRET",
+        "NEXT_PUBLIC_SERVER_URL",
+        "TRUSTED_CLIENT_IP_HEADER",
+        "ALIYUN_CAPTCHA_*",
+        "GOOGLE_AUTH_ENABLED",
+        "GOOGLE_REGISTRATION_ENABLED",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "SOLIPAW_*",
+        "NEXT_TELEMETRY_DISABLED"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
+    "lint": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    }
+  }
+}

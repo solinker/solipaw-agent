@@ -1,0 +1,14 @@
+@import '@solipaw/ui/globals.css';
+
+@source '../../app';
+@source '../../components';
+
+@font-face {
+  font-family: 'Google Sans';
+  font-weight: 500;
+  src: url('/brand/google-sans-latin-medium.woff2') format('woff2');
+  font-display: swap;
+}
+.google-signin-button {
+  font-family: 'Google Sans', var(--ui-font-family);
+}

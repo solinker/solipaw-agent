@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the dedicated Solinker PostgreSQL database
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/solinker/backup.sh
+UMask=0077
+Nice=10

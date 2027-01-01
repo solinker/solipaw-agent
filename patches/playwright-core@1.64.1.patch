@@ -1,0 +1,253 @@
+diff --git a/lib/coreBundle.js b/lib/coreBundle.js
+index 6893f1cf1..a1c63a452 100644
+--- a/lib/coreBundle.js
++++ b/lib/coreBundle.js
+@@ -4210,6 +4210,7 @@ var init_protocolMetainfo = __esm({
+       ["Browser.stopTracing", { title: "Stop browser tracing", group: "configuration" }],
+       ["BrowserContext.addCookies", { title: "Add cookies", group: "configuration" }],
+       ["BrowserContext.addInitScript", { title: "Add init script", group: "configuration" }],
++      ["BrowserContext.resumeFingerprintStartup", { title: "Resume native session", group: "configuration" }],
+       ["BrowserContext.clearCookies", { title: "Clear cookies", group: "configuration" }],
+       ["BrowserContext.clearPermissions", { title: "Clear permissions", group: "configuration" }],
+       ["BrowserContext.close", { title: "Close context", pause: true }],
+@@ -17367,6 +17368,8 @@ var init_validator = __esm({
+     scheme.BrowserContextAddInitScriptResult = tObject({
+       disposable: tChannel(["Disposable"])
+     });
++    scheme.BrowserContextResumeFingerprintStartupParams = tObject({});
++    scheme.BrowserContextResumeFingerprintStartupResult = tOptional(tObject({}));
+     scheme.BrowserContextClearCookiesParams = tObject({
+       name: tOptional(tString),
+       nameRegexSource: tOptional(tString),
+@@ -18706,9 +18709,10 @@ var init_validator = __esm({
+       secure: tBoolean,
+       sameSite: tEnum(["Strict", "Lax", "None"]),
+       partitionKey: tOptional(tString),
++      _crPartitionKeyOpaque: tOptional(tBoolean),
+       _crHasCrossSiteAncestor: tOptional(tBoolean)
+     });
+     scheme.RequestInitializer = tObject({
+       frame: tOptional(tChannel(["Frame"])),
+       serviceWorker: tOptional(tChannel(["Worker"])),
+       url: tString,
+@@ -40028,6 +40032,8 @@ var init_crBrowser = __esm({
+             secure,
+             sameSite: sameSite ?? "Lax"
+           };
++          if (c.partitionKeyOpaque)
++            copy._crPartitionKeyOpaque = true;
+           if (c.partitionKey) {
+             copy._crHasCrossSiteAncestor = c.partitionKey.hasCrossSiteAncestor;
+             copy.partitionKey = c.partitionKey.topLevelSite;
+@@ -41153,7 +41159,7 @@ var init_browserType = __esm({
+           copyTestHooks(options, browserOptions);
+           const browser = await progress2.race(this.connectToTransport(transport, browserOptions, browserLogsCollector));
+           browser._userDataDirForTest = userDataDir;
+-          if (persistent && !options.ignoreAllDefaultArgs)
++          if (persistent && !options.ignoreAllDefaultArgs && !options.args?.some(arg => arg === "--fingerprint-defer-startup" || arg.startsWith("--fingerprint-bidi=")))
+             await browser._defaultContext.loadDefaultContext(progress2);
+           return browser;
+         } catch (error) {
+@@ -42793,7 +42799,51 @@ var init_bidiInput = __esm({
+         let frame = this._page._page.mainFrame();
+         while (frame) {
+           const context = await progress2.race(frame.mainContext());
+-          const handle = await progress2.race(context.evaluateHandle((text3) => window.__pw_bidiInsertText(text3), text2));
++          const handle = await progress2.race(context.evaluateHandle((text3) => {
++            let element = window.document.activeElement;
++            while (element == null ? void 0 : element.shadowRoot)
++              element = element.shadowRoot.activeElement;
++            if (!element)
++              return;
++            const elementType = element.nodeName.toLocaleLowerCase();
++            if (elementType === "iframe" || elementType === "frame") {
++              return element;
++            } else if (elementType === "input" || elementType === "textarea") {
++              const inputElement = element;
++              const start = inputElement.selectionStart;
++              if (start === null) {
++                inputElement.value += text3;
++              } else {
++                let value = inputElement.value;
++                value = value.substring(0, start) + text3 + value.substring(inputElement.selectionEnd);
++                inputElement.value = value;
++                const caretPosition = start + text3.length;
++                inputElement.setSelectionRange(caretPosition, caretPosition);
++              }
++              inputElement.dispatchEvent(new InputEvent("input", { data: text3, bubbles: true, composed: true }));
++            } else if (element instanceof HTMLElement && element.isContentEditable) {
++              const selection = window.getSelection();
++              let range;
++              if (selection.rangeCount)
++                range = selection.getRangeAt(0);
++              if (!range || !element.contains(range.commonAncestorContainer)) {
++                range = window.document.createRange();
++                range.selectNodeContents(element);
++                range.collapse(true);
++              }
++              range.deleteContents();
++              const lines = text3.split("\n");
++              for (let i = lines.length - 1; i >= 0; i--) {
++                range.insertNode(window.document.createTextNode(lines[i]));
++                if (i > 0)
++                  range.insertNode(window.document.createElement("br"));
++              }
++              range.collapse();
++              selection.removeAllRanges();
++              selection.addRange(range);
++              element.dispatchEvent(new InputEvent("input", { data: text3, bubbles: true, composed: true }));
++            }
++          }, text2));
+           const element3 = handle.asElement();
+           if (!element3) {
+             handle.dispose();
+@@ -43148,6 +43198,14 @@ var init_bidiPage = __esm({
+       _onNavigationCommitted(params2) {
+         const frameId = params2.context;
+         const frame = this._page.frameManager.frame(frameId);
++        // Firefox 153 withholds realmCreated for a context whose creation
++        // predates session.subscribe. Query its new document at commit.
++        if (frame?._attachedBeforeSubscription) {
++          this._session.send("script.getRealms", { context: frameId, type: "window" }).then(({ realms }) => {
++            for (const realm of realms)
++              this._onRealmCreated(realm);
++          }).catch(error => debugLogger.log("error", error));
++        }
+         this._browserContext.doGrantGlobalPermissionsForURL(params2.url).catch((error) => debugLogger.log("error", error));
+         this._page.frameManager.frameCommittedNewDocumentNavigation(
+           frameId,
+@@ -43822,6 +43880,10 @@ var init_bidiBrowser = __esm({
+             }
+           }
+         });
++        // Listen for new tabs before reconciling the existing Firefox session.
++        const nativeStartup = options.persistent && options.originalLaunchOptions.args?.some(arg => arg.startsWith("--fingerprint-bidi="));
++        if (nativeStartup)
++          browser._defaultContext = new BidiBrowserContext2(browser, void 0, options.persistent);
+         await browser._browserSession.send("session.subscribe", {
+           events: [
+             "browsingContext",
+@@ -43837,7 +43899,31 @@ var init_bidiBrowser = __esm({
+           maxEncodedDataSize: 2e7
+           // same default as in CDP: https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/core/inspector/inspector_network_agent.cc;l=134;drc=4128411589187a396829a827f59a655bed876aa7
+         });
+-        if (options.persistent) {
++        if (nativeStartup) {
++          await browser._defaultContext.initialize();
++          await browser._browserSession.send("browser.prepareFingerprintStartup", {});
++          const { contexts } = await browser._browserSession.send("browsingContext.getTree", {});
++          const attach = info => {
++            if (!browser._findPageForFrame(info.context)) {
++              browser._onBrowsingContextCreated(info);
++              const frame = browser._findPageForFrame(info.context)?._page.frameManager.frame(info.context);
++              if (frame)
++                frame._attachedBeforeSubscription = true;
++            }
++            info.children?.forEach(attach);
++          };
++          contexts.forEach(attach);
++          // A privileged Firefox placeholder has no content realm. Give only
++          // that placeholder an ordinary empty document for the first page.
++          for (const { context, url } of contexts) {
++            if (url === "chrome://browser/content/blanktab.html")
++              await browser._browserSession.send("browsingContext.navigate", { context, url: "about:blank", wait: "complete" });
++          }
++          const { realms } = await browser._browserSession.send("script.getRealms", { type: "window" });
++          for (const realm of realms)
++            browser._findPageForFrame(realm.context)?._onRealmCreated(realm);
++          await Promise.all(browser._defaultContext.possiblyUninitializedPages().map(page => page.waitForInitializedOrError()));
++        } else if (options.persistent) {
+           const context = new BidiBrowserContext2(browser, void 0, options.persistent);
+           browser._defaultContext = context;
+           await context.initialize();
+@@ -43954,7 +44040,7 @@ var init_bidiBrowser = __esm({
+         const promises2 = [
+           super.initialize()
+         ];
+-        promises2.push(this.extendInjectedScript(source9));
++        /* SoliBrowser: do not install the Playwright insertText helper in page globals. */
+         const downloadBehavior = this._options.acceptDownloads === "accept" ? { type: "allowed", destinationFolder: this._browser.options.downloadsPath } : { type: "denied" };
+         promises2.push(this._browser._browserSession.send("browser.setDownloadBehavior", {
+           downloadBehavior,
+@@ -45200,6 +45286,34 @@ function defaultProfilePreferences(extraPrefs) {
+     // Enable TestUtils
+     "dom.testing.testutils.enabled": true
+   };
++  // SoliBrowser: keep Firefox 162 native behavior for page-visible settings and
++  // drop legacy prefs that no longer have consumers in Gecko.
++  for (const name of [
++    "browser.contentblocking.features.standard",
++    "browser.newtabpage.activity-stream.newtabWallpapers.v2.enabled",
++    "browser.tabs.disableBackgroundZombification",
++    "browser.usedOnWindows10.introURL",
++    "datareporting.healthreport.documentServerURI",
++    "datareporting.healthreport.logging.consoleEnabled",
++    "datareporting.healthreport.service.enabled",
++    "datareporting.healthreport.service.firstRun",
++    "dom.min_background_timeout_value",
++    "dom.min_background_timeout_value_without_budget_throttling",
++    "dom.security.https_first",
++    "dom.timeout.enable_budget_timer_throttling",
++    "extensions.screenshots.disabled",
++    "extensions.update.notifyUser",
++    "extensions.webservice.discoverURL",
++    "general.useragent.updates.enabled",
++    "geo.wifi.scan",
++    "hangmonitor.timeout",
++    "javascript.options.showInConsole",
++    "layout.testing.top-level-always-active",
++    "network.cookie.sameSite.laxByDefault",
++    "network.sntp.pools",
++    "plugin.state.flash",
++    "toolkit.cosmeticAnimations.enabled"
++  ]) delete defaultPrefs[name];
+   return Object.assign(defaultPrefs, extraPrefs);
+ }
+ async function writePreferences(options) {
+@@ -55793,6 +55907,9 @@ var init_browserContextDispatcher = __esm({
+       async addCookies(params2, progress2) {
+         await progress2.race(this._context.addCookies(params2.cookies));
+       }
++      async resumeFingerprintStartup(params2, progress2) {
++        await progress2.race(this._context._browser._browserSession.send("browser.resumeFingerprintStartup", {}));
++      }
+       async clearCookies(params2, progress2) {
+         await progress2.race(this._context.clearCookies(parseClearCookiesParams(params2)));
+       }
+@@ -63979,6 +64096,9 @@ var init_browserContext2 = __esm({
+           urls = [urls];
+         return (await this._channel.cookies({ urls }, kNoTimeout)).cookies;
+       }
++      async resumeFingerprintStartup() {
++        await this._channel.resumeFingerprintStartup({}, { timeout: 30000 });
++      }
+       async addCookies(cookies) {
+         await this._channel.addCookies({ cookies }, kNoTimeout);
+       }
+diff --git a/types/protocol.d.ts b/types/protocol.d.ts
+index 46fbbbe..e98370d 100644
+--- a/types/protocol.d.ts
++++ b/types/protocol.d.ts
+@@ -2016,7 +2016,7 @@ Note that userVisibleOnly = true is the only currently supported type.
+     /**
+      * Browser command ids used by executeBrowserCommand.
+      */
+-    export type BrowserCommandId = "openTabSearch"|"closeTabSearch"|"openGlic";
++    export type BrowserCommandId = "openTabSearch"|"closeTabSearch"|"openGlic"|"resumeFingerprintStartup";
+     /**
+      * Chrome histogram bucket.
+      */
+diff --git a/types/types.d.ts b/types/types.d.ts
+index 5d89ffc..6a028dc 100644
+--- a/types/types.d.ts
++++ b/types/types.d.ts
+@@ -9196,6 +9196,9 @@ export interface Frame {
+  *
+  */
+ export interface BrowserContext {
++  /** Resume a deferred native Firefox session after cookie synchronization. */
++  resumeFingerprintStartup(): Promise<void>;
++
+   /**
+    * The method adds a function called
+    * [`name`](https://playwright.dev/docs/api/class-browsercontext#browser-context-expose-binding-option-name) on the

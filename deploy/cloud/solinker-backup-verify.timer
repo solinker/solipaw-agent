@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly check that the newest Solinker backup restores
+
+[Timer]
+OnCalendar=Sun *-*-* 04:30:00
+RandomizedDelaySec=20m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

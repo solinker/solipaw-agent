@@ -1,0 +1,85 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build outputs
+/output/
+dist
+.dist-build-*/
+out
+.next
+.next-*/
+*.tsbuildinfo
+/apps/cloud/admin/next-env.d.ts
+/apps/cloud/next-env.d.ts
+
+# Turborepo
+.turbo
+.vite
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+/deploy/cloud/runtime.env
+
+# IDE
+/.codex/config.toml
+/.mcp.json
+/.npmrc
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test coverage
+coverage
+
+# Electron（只忽略桌面端打包输出与本地发布暂存，不能连带 test/release）
+/apps/electron/release/
+/apps/electron/release-artifacts/
+*.dmg
+*.exe
+*.msi
+
+# Prisma
+prisma/*.db
+prisma/*.db-journal
+
+# Misc
+*.pem
+*.key
+*.p8
+*.p12
+*.certSigningRequest
+.cache
+.codegraph
+.superpowers
+.worktrees
+
+# Local runtime data
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.local-data
+.local-runtime
+playwright-report
+test-results
+
+# Other tools' local memory
+.workbuddy/
+
+# 语音模型文件过大（>100 MB），不入库
+apps/cloud/public/voice/sensevoice-*/

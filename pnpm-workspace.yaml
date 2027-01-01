@@ -1,0 +1,42 @@
+packages:
+  - apps/*
+  - apps/cloud/admin
+  - packages/*
+
+# pnpm 11 stores workspace install settings here (not in .npmrc).
+nodeLinker: hoisted
+
+# Forge 7's rebuild dependency uses a Git URL; pin the official registry release
+# instead so pnpm 11 can retain blockExoticSubdeps protection.
+overrides:
+  '@electron/rebuild@3.7.0>@electron/node-gyp': '10.2.0-electron.2'
+  # app-builder-lib 26 needs ElectronDownloadCacheMode, absent in @electron/get 3.0.0.
+  'app-builder-lib@26.15.6>@electron/get': '3.1.0'
+  # CLI's MCP dependency needs zod/v3, which its older 3.24 resolution lacks.
+  'shadcn@4.21.0>zod': '3.25.76'
+  # exceljs 4.4.0 allows archiver ^5; 5.0.0 (zip-stream 4.0.0) writes empty zip entries.
+  'exceljs@4.4.0>archiver': '5.3.2'
+
+allowBuilds:
+  tesseract.js: false
+  protobufjs: false
+  # 13.x 随包提供各平台 Node-API 预编译；binding.gyp 检测到预编译后不会编译，无需安装脚本。
+  better-sqlite3: false
+  electron: true
+  electron-winstaller: true
+  esbuild: true
+  sharp: true
+  '@swc/core': true
+  unrs-resolver: true
+  '@parcel/watcher': true
+
+patchedDependencies:
+  # SoliBrowser uses CDP to resume startup. Managed Firefox attaches existing
+  # tabs via WebDriver BiDi and resumes SessionStore after cookie sync.
+  playwright-core@1.64.1: patches/playwright-core@1.64.1.patch
+  # Unpatched, electron-builder trusts `pnpm list` virtual-store paths that do not exist under nodeLinker: hoisted
+  # and packages the hoisted copy in place of nested ones (readable-stream 3 under lazystream crashed Windows at
+  # startup). The patch detects pnpm 11's JSON `config list` and collects a hoisted tree by Node resolution.
+  app-builder-lib@26.15.6: patches/app-builder-lib@26.15.6.patch
+  # Reword Zod's prose comments so Rollup does not mistake them for pure annotations.
+  zod@4.6.6: patches/zod@4.6.6.patch

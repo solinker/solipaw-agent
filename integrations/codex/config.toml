@@ -1,0 +1,6 @@
+# Merge into a trusted local Codex config.toml. Replace the example path.
+[mcp_servers.solipaw]
+command = "node"
+args = ["/absolute/path/to/solipaw/packages/mcp-server/src/stdio.js"]
+env_vars = ["SOLIPAW_SESSION"]
+tool_timeout_sec = 125

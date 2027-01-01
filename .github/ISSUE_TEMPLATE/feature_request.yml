@@ -1,0 +1,24 @@
+name: Feature request / 功能请求
+description: Describe a task you want to complete / 说说你想完成的任务
+title: '[Feature] '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请使用虚构示例，勿上传真实业务数据、密钥或个人信息。
+        Use fictional examples. Keep private files, credentials and personal data out of public issues.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景 / What are you trying to do?
+      description: 想完成什么任务？目前卡在哪里？ / What task do you want to complete and where do you get stuck?
+    validations:
+      required: true
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 期望的效果 / Desired outcome
+      description: 哪些变化能帮助你完成这个任务？ / What would help you finish the task?
