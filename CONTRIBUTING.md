@@ -35,5 +35,5 @@ profile, a real customer file or a pairing code. For suspected vulnerabilities, 
 | TypeScript and lint | `pnpm check`                                                                                          |
 
 Some browser tests skip without a configured executable. The [CI workflow](.github/workflows/ci.yml)
-shows how to run with headless Chromium. See [Browser Use](packages/browser-use/README.md#验收)
+uses headless Google Chrome for agent tests. See [Browser Use](packages/browser-use/README.md#验收)
 for the separate Chrome and m159 checks.

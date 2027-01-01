@@ -27,11 +27,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec node --import tsx --test scripts/workspaces.test.mjs
       - run: pnpm test:releases
-      - run: pnpm exec playwright-core install --with-deps chromium
+      - run: pnpm exec playwright-core install --with-deps --only-shell chromium
       - run: pnpm test:site
-      - run: |
-          export SOLIPAW_TEST_CHROME_EXECUTABLE="$(node -p "require('playwright-core').chromium.executablePath()")"
-          pnpm test:agents
+      - name: Test agents with the runner's sandboxed Chrome
+        run: |
+          chrome="$(command -v google-chrome)"
+          SOLIPAW_TEST_CHROME_EXECUTABLE="$chrome" pnpm test:agents
       - run: node packages/browser-use/evals/run.mjs --bundled
       - run: node --import tsx packages/browser-use/evals/local-model.mjs --scripted --extended --bundled
       - run: node --import tsx packages/browser-use/evals/long-tasks.mjs --bundled
